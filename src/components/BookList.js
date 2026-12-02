@@ -54,14 +54,19 @@ const BookList = () => {
   };
 
   const handleSearchSubmit = () => {
-    const query = `https://openlibrary.org/search.json?q=${searchTerm}`;
+    // Encode the term so characters like "&", "#" or "+" don't break the query string
+    const query = `https://openlibrary.org/search.json?q=${encodeURIComponent(searchTerm)}`;
     console.log("Query String: " + query);
 
     // Fetch the data from the API
     fetch(query)
       .then((response) => response.json())
       .then((data) => {
-        setBooks(data.docs);
+        // Error responses (e.g. "Query too short") have no docs array
+        setBooks(Array.isArray(data.docs) ? data.docs : []);
+        // Start a new search on the first page of results
+        setCurrentPage(1);
+        setSelectedBook(null);
         setHasSearched(true);
       })
       .catch((error) => console.error('Error fetching data:', error));
